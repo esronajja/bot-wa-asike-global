@@ -1,0 +1,18 @@
+{
+  "name": "bot-wa-asike-global",
+  "version": "1.0.0",
+  "description": "Sistem Operasional Muatan MV. ASIKE GLOBAL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "@whiskeysockets/baileys": "^6.7.9",
+    "express": "^4.21.1",
+    "pino": "^9.5.0"
+  }
+}
