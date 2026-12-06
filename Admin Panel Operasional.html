@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Operasional Muatan - MV. ASIKE GLOBAL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-10">
+
+  <div id="loginBox" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-sm">
+      <h2 class="text-lg font-bold text-sky-400 mb-1">Sistem Operasional Kapal</h2>
+      <p class="text-xs text-slate-400 mb-4">MV. ASIKE GLOBAL - Kontrol Muatan & SOF</p>
+      <input id="passInput" type="password" placeholder="Password Admin"
+        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm mb-3" />
+      <button onclick="login()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 rounded-xl text-sm">
+        Masuk Sistem
+      </button>
+    </div>
+  </div>
+
+  <div id="app" class="hidden max-w-3xl mx-auto p-4 space-y-4">
+    <header class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center justify-between gap-2">
+      <div>
+        <h1 id="headerShipName" class="text-base font-bold text-white">MV. ASIKE GLOBAL</h1>
+        <p id="realtimeClock" class="text-[11px] text-slate-400 mt-0.5">-</p>
+        <span id="waBadge" class="inline-block mt-1.5 text-[11px] px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium">Memuat Status</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="flex items-center gap-1.5 bg-slate-800 px-3 py-2 rounded-xl border border-slate-700 text-xs">
+          <input id="botActiveToggle" type="checkbox" onchange="saveAllSettings()" class="accent-sky-500 w-4 h-4" />
+          <span>Respon Aktif</span>
+        </label>
+        <button onclick="loadData()" class="bg-slate-800 px-3 py-2 rounded-xl text-xs border border-slate-700">Muat Ulang</button>
+      </div>
+    </header>
+
+    <section id="pairSection" class="hidden bg-sky-950/40 border border-sky-700/60 p-4 rounded-2xl space-y-3">
+      <h3 class="text-sm font-bold text-sky-300">Tautkan Nomor WhatsApp</h3>
+      <p class="text-xs text-slate-300">Masukkan nomor WA (contoh: 6281234567890), lalu tempel kode 8-digit pada menu Perangkat Tertaut di aplikasi WhatsApp.</p>
+      <div class="flex gap-2">
+        <input id="pairPhone" type="tel" placeholder="62812xxxx" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="requestPairing()" class="bg-sky-600 px-4 py-2 rounded-xl text-xs font-semibold">Minta Kode</button>
+      </div>
+      <div id="pairCodeDisplay" class="hidden bg-slate-900 border border-sky-500 p-3 rounded-xl text-center">
+        <p class="text-[11px] text-slate-400">Kode Tautan:</p>
+        <p id="pairCodeText" class="text-2xl font-mono font-bold tracking-widest text-sky-400 mt-1"></p>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Muat (Masuk) Hari Ini</p>
+        <p id="statMuat" class="text-lg font-bold text-emerald-400 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Bongkar (Keluar) Hari Ini</p>
+        <p id="statBongkar" class="text-lg font-bold text-rose-400 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Balance Hari Ini</p>
+        <p id="statBalance" class="text-lg font-bold text-sky-400 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Total di Kapal</p>
+        <p id="statTotalKapal" class="text-lg font-bold text-amber-300 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Sisa Kapasitas (DWCC)</p>
+        <p id="statSisa" class="text-lg font-bold text-teal-300 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Kecepatan Rata-Rata</p>
+        <p id="statRate" class="text-lg font-bold text-indigo-300 mt-0.5">0 Ton/jam</p>
+      </div>
+    </section>
+
+    <section class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-800 pb-2">
+        <span class="text-xs font-semibold text-sky-400">Perkiraan Selesai Muat / Bongkar (ETC)</span>
+        <span id="statEtc" class="text-xs font-bold text-white">-</span>
+      </div>
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-1 text-center">
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Buka Palka</p>
+          <p id="sofBuka" class="text-sm font-bold text-white">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Tutup Palka</p>
+          <p id="sofTutup" class="text-sm font-bold text-white">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Main Derek</p>
+          <p id="sofDerek" class="text-sm font-bold text-white">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Tutup Hujan</p>
+          <p id="sofHujan" class="text-sm font-bold text-amber-300">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Istirahat</p>
+          <p id="sofIstirahat" class="text-sm font-bold text-slate-200">0x</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-5 gap-1 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+      <button onclick="switchTab('tabMuatan', this)" class="tab-btn bg-sky-600 text-white py-2 rounded-xl text-[11px] font-semibold">Muatan</button>
+      <button onclick="switchTab('tabSof', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Palka/Derek</button>
+      <button onclick="switchTab('tabShip', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Data Kapal</button>
+      <button onclick="switchTab('tabJawaban', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Jawaban</button>
+      <button onclick="switchTab('tabPribadi', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Pengaturan</button>
+    </div>
+
+    <div id="tabMuatan" class="tab-content space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <h3 class="text-sm font-semibold text-sky-400">Input Muat / Bongkar (Satuan Ton)</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Jenis Kegiatan</label>
+            <select id="inTipe" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1">
+              <option value="MUAT">MUAT (Barang Masuk)</option>
+              <option value="BONGKAR">BONGKAR (Barang Keluar)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Jumlah (Ton)</label>
+            <input id="inJumlah" type="number" step="0.01" placeholder="500" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Tempat (Pelabuhan / Jetty / Palka)</label>
+          <input id="inTempat" type="text" placeholder="Jetty 1 - Palka 2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Tanggal</label>
+            <input id="inTanggal" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Waktu (WIB)</label>
+            <input id="inWaktu" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <input id="inCatatan" type="text" placeholder="Catatan tambahan (opsional)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="addCargo()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-sm font-semibold">
+          Simpan Catatan Muatan
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+        <h3 class="text-sm font-semibold text-white">Riwayat Muat & Bongkar</h3>
+        <div id="cargoList" class="divide-y divide-slate-800"></div>
+      </div>
+    </div>
+
+    <div id="tabSof" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <h3 class="text-sm font-semibold text-sky-400">Catat Operasional Palka, Derek & Hambatan</h3>
+        <div>
+          <label class="text-[11px] text-slate-400">Status Operasional</label>
+          <select id="opsJenis" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1">
+            <option value="BUKA_PALKA">Buka Palka</option>
+            <option value="TUTUP_PALKA">Tutup Palka</option>
+            <option value="MAIN_DEREK">Main Derek</option>
+            <option value="ISTIRAHAT">Istirahat Kerja</option>
+            <option value="TUTUP_HUJAN">Tutup Palka Karena Hujan</option>
+            <option value="SELESAI_MUAT">Selesai Muat</option>
+            <option value="SELESAI_BONGKAR">Selesai Bongkar</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Tempat (Palka / Derek / Dermaga)</label>
+          <input id="opsTempat" type="text" placeholder="Palka 1 & 2 - Jetty 1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Tanggal</label>
+            <input id="opsTanggal" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Waktu (WIB)</label>
+            <input id="opsWaktu" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <input id="opsKet" type="text" placeholder="Keterangan tambahan (misal: Hujan deras / Shift 1)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="addOps()" class="w-full bg-sky-600 hover:bg-sky-500 py-2.5 rounded-xl text-sm font-semibold">
+          Simpan Log Operasional
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+        <h3 class="text-sm font-semibold text-white">Riwayat Log Palka, Derek, Hujan & Istirahat</h3>
+        <div id="opsList" class="divide-y divide-slate-800"></div>
+      </div>
+    </div>
+
+    <div id="tabShip" class="tab-content hidden bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+      <h3 class="text-sm font-bold text-sky-400">Spesifikasi Teknis Kapal (MV. ASIKE GLOBAL)</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] text-slate-400">Summer DWT (Ton)</label>
+          <input id="spDwt" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-amber-300 font-semibold">Bunker + FW + Constant (Ton)</label>
+          <input id="spBunker" type="number" step="0.01" class="w-full bg-slate-800 border border-amber-600/60 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Target Rate Standar (Ton/Jam)</label>
+          <input id="spRate" type="number" step="1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Summer Draft (m)</label>
+          <input id="spDraft" type="number" step="0.001" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Grain Capacity (m3)</label>
+          <input id="spGrain" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Bale Capacity (m3)</label>
+          <input id="spBale" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400">Derrick Boom SWL</label>
+        <input id="spDerrick" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs mt-1" />
+      </div>
+      <button onclick="saveAllSettings()" class="w-full bg-sky-600 py-2.5 rounded-xl text-sm font-semibold">
+        Simpan Data Teknis Kapal
+      </button>
+    </div>
+
+    <div id="tabJawaban" class="tab-content hidden bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+      <p class="text-[11px] text-slate-400">Variabel otomatis: <code class="text-amber-300">{kapal} {hari_tanggal_tahun} {jam_sekarang} {muat_hari_ini} {bongkar_hari_ini} {balance_hari_ini} {total_di_kapal} {sisa_kapasitas} {rate_per_jam} {perkiraan_selesai} {jml_buka_palka} {jml_tutup_palka} {jml_main_derek} {jml_tutup_hujan} {durasi_hujan} {jml_istirahat} {durasi_istirahat} {status_penyelesaian} {last_kegiatan} {last_tempat} {last_hari_tanggal} {last_waktu}</code></p>
+
+      <div>
+        <label class="text-xs text-slate-300">Header Laporan</label>
+        <textarea id="tplHeader" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Isi Utama Laporan</label>
+        <textarea id="tplIsi" rows="8" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Footer Laporan</label>
+        <textarea id="tplFooter" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Balasan Konfirmasi Input via WA</label>
+        <textarea id="tplInputOk" rows="4" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Aturan Gaya Bahasa & Peran Perwira Jaga</label>
+        <textarea id="tplPromptAI" rows="4" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1"></textarea>
+      </div>
+
+      <button onclick="saveAllSettings()" class="w-full bg-sky-600 py-2.5 rounded-xl text-sm font-semibold">
+        Simpan Semua Format Jawaban
+      </button>
+    </div>
+
+    <div id="tabPribadi" class="tab-content hidden bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+      <div>
+        <label class="text-[11px] text-slate-400">Nama Kapal</label>
+        <input id="cfgShipName" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400">Mode Pengaman Chat Pribadi (Semua Grup Diblokir Total)</label>
+        <select id="cfgPrivateMode" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1">
+          <option value="prefix">Mode Prefix (Balas hanya jika pesan diawali tanda titik/prefix)</option>
+          <option value="whitelist">Whitelist Kontak + Self-Chat (Hanya nomor terdaftar)</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] text-slate-400">Prefix Awalan</label>
+          <input id="cfgPrefix" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Jeda Otomatis Manual (Menit)</label>
+          <input id="cfgTakeover" type="number" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400">Daftar Nomor Whitelist (Pisahkan koma)</label>
+        <textarea id="cfgAllowedNumbers" rows="2" placeholder="6281234567890, 6285298765432" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400">API Key Pemrosesan Kalkulasi Otomatis</label>
+        <input id="cfgApiKey" type="password" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1 font-mono" />
+      </div>
+      <button onclick="saveAllSettings()" class="w-full bg-sky-600 py-2.5 rounded-xl text-sm font-semibold">
+        Simpan Pengaturan
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let adminPass = localStorage.getItem('adminPass') || '';
+
+    function login() {
+      adminPass = document.getElementById('passInput').value;
+      localStorage.setItem('adminPass', adminPass);
+      loadData();
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('text-slate-300');
+      });
+      btnEl.classList.add('bg-sky-600', 'text-white');
+      btnEl.classList.remove('text-slate-300');
+    }
+
+    async function requestPairing() {
+      const phone = document.getElementById('pairPhone').value;
+      const res = await fetch('/api/pair', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+        body: JSON.stringify({ phone })
+      });
+      const data = await res.json();
+      if (data.code) {
+        document.getElementById('pairCodeDisplay').classList.remove('hidden');
+        document.getElementById('pairCodeText').innerText = data.code;
+      } else {
+        alert(data.error || 'Gagal meminta kode');
+      }
+    }
+
+    async function loadData() {
+      const res = await fetch('/api/data', { headers: { 'x-admin-pass': adminPass } });
+      if (!res.ok) {
+        document.getElementById('loginBox').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+
+      const { waStatus, summary, settings, shipParticulars, templates, cargoLogs, opsLogs } = await res.json();
+
+      document.getElementById('headerShipName').innerText = settings.shipName;
+      document.getElementById('realtimeClock').innerText = `${summary.nowWIB.hariTanggalTahun} | ${summary.nowWIB.waktu}`;
+
+      const badge = document.getElementById('waBadge');
+      const pairSection = document.getElementById('pairSection');
+
+      if (waStatus === 'CONNECTED') {
+        badge.innerText = 'STATUS: TERHUBUNG (CHAT PRIBADI)';
+        badge.className = 'inline-block mt-1.5 text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium';
+        pairSection.classList.add('hidden');
+      } else {
+        badge.innerText = 'STATUS: BELUM TERHUBUNG';
+        badge.className = 'inline-block mt-1.5 text-[11px] px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-medium';
+        pairSection.classList.remove('hidden');
+      }
+
+      document.getElementById('botActiveToggle').checked = settings.botActive;
+      document.getElementById('statMuat').innerText = `${summary.muatHariIni.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statBongkar').innerText = `${summary.bongkarHariIni.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statBalance').innerText = `${summary.balanceHariIni.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statTotalKapal').innerText = `${summary.totalDiKapal.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statSisa').innerText = `${summary.sisaKapasitas.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statRate').innerText = `${summary.ratePerJam.toLocaleString('id-ID')} Ton/jam`;
+      document.getElementById('statEtc').innerText = summary.perkiraanSelesai;
+
+      document.getElementById('sofBuka').innerText = `${summary.jmlBukaPalka}x`;
+      document.getElementById('sofTutup').innerText = `${summary.jmlTutupPalka}x`;
+      document.getElementById('sofDerek').innerText = `${summary.jmlMainDerek}x`;
+      document.getElementById('sofHujan').innerText = `${summary.jmlTutupHujan}x`;
+      document.getElementById('sofIstirahat').innerText = `${summary.jmlIstirahat}x`;
+
+      document.getElementById('inTanggal').value = summary.nowWIB.tanggalISO;
+      document.getElementById('inWaktu').value = summary.nowWIB.waktu;
+      document.getElementById('opsTanggal').value = summary.nowWIB.tanggalISO;
+      document.getElementById('opsWaktu').value = summary.nowWIB.waktu;
+
+      document.getElementById('spDwt').value = shipParticulars.deadweightTon;
+      document.getElementById('spBunker').value = shipParticulars.bunkerAndConstantTon;
+      document.getElementById('spRate').value = shipParticulars.defaultRateTonPerHour;
+      document.getElementById('spDraft').value = shipParticulars.summerDraft;
+      document.getElementById('spGrain').value = shipParticulars.grainCapacityM3;
+      document.getElementById('spBale').value = shipParticulars.baleCapacityM3;
+      document.getElementById('spDerrick').value = shipParticulars.derrickBoom;
+
+      document.getElementById('tplHeader').value = templates.headerLaporan;
+      document.getElementById('tplIsi').value = templates.isiLaporan;
+      document.getElementById('tplFooter').value = templates.footerLaporan;
+      document.getElementById('tplInputOk').value = templates.inputBerhasil;
+      document.getElementById('tplPromptAI').value = templates.systemPromptAI;
+
+      document.getElementById('cfgShipName').value = settings.shipName;
+      document.getElementById('cfgPrivateMode').value = settings.privateChatMode;
+      document.getElementById('cfgPrefix').value = settings.prefix;
+      document.getElementById('cfgTakeover').value = settings.humanTakeoverMinutes;
+      document.getElementById('cfgAllowedNumbers').value = (settings.allowedNumbers || []).join(', ');
+      document.getElementById('cfgApiKey').value = settings.geminiApiKey;
+
+      document.getElementById('cargoList').innerHTML = cargoLogs.map(l => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.tipe === 'MUAT' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${l.tipe}</span>
+              <span class="text-sm font-bold">${Number(l.jumlah).toLocaleString('id-ID')} Ton</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">Lokasi: ${l.tempat}</p>
+            <p class="text-[11px] text-slate-500">${l.hariTanggal || l.tanggal} | ${l.waktu} ${l.catatan ? '- ' + l.catatan : ''}</p>
+          </div>
+          <button onclick="deleteCargo(${l.id})" class="text-xs text-rose-400 px-2 py-1">Hapus</button>
+        </div>
+      `).join('');
+
+      document.getElementById('opsList').innerHTML = opsLogs.map(o => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-sky-300">${o.label}</p>
+            <p class="text-xs text-slate-300">Lokasi: ${o.tempat}</p>
+            <p class="text-[11px] text-slate-500">${o.hariTanggal} | ${o.waktu} ${o.keterangan ? '- ' + o.keterangan : ''}</p>
+          </div>
+          <button onclick="deleteOps(${o.id})" class="text-xs text-rose-400 px-2 py-1">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    async function addCargo() {
+      const body = {
+        tipe: document.getElementById('inTipe').value,
+        jumlah: document.getElementById('inJumlah').value,
+        tempat: document.getElementById('inTempat').value,
+        tanggalISO: document.getElementById('inTanggal').value,
+        waktu: document.getElementById('inWaktu').value,
+        catatan: document.getElementById('inCatatan').value
+      };
+      if (!body.jumlah || !body.tempat) return alert('Isi jumlah Ton dan lokasi terlebih dahulu.');
+      await fetch('/api/cargo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+        body: JSON.stringify(body)
+      });
+      document.getElementById('inJumlah').value = '';
+      document.getElementById('inCatatan').value = '';
+      loadData();
+    }
+
+    async function deleteCargo(id) {
+      if (!confirm('Hapus catatan muatan ini?')) return;
+      await fetch(`/api/cargo/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pass': adminPass }
+      });
+      loadData();
+    }
+
+    async function addOps() {
+      const body = {
+        jenis: document.getElementById('opsJenis').value,
+        tempat: document.getElementById('opsTempat').value,
+        tanggalISO: document.getElementById('opsTanggal').value,
+        waktu: document.getElementById('opsWaktu').value,
+        keterangan: document.getElementById('opsKet').value
+      };
+      if (!body.tempat) return alert('Isi lokasi palka/derek terlebih dahulu.');
+      await fetch('/api/ops', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+        body: JSON.stringify(body)
+      });
+      document.getElementById('opsKet').value = '';
+      loadData();
+    }
+
+    async function deleteOps(id) {
+      if (!confirm('Hapus log operasional ini?')) return;
+      await fetch(`/api/ops/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pass': adminPass }
+      });
+      loadData();
+    }
+
+    async function saveAllSettings() {
+      const allowedNumbers = document.getElementById('cfgAllowedNumbers').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+        body: JSON.stringify({
+          settings: {
+            botActive: document.getElementById('botActiveToggle').checked,
+            shipName: document.getElementById('cfgShipName').value,
+            unit: 'Ton',
+            privateChatMode: document.getElementById('cfgPrivateMode').value,
+            prefix: document.getElementById('cfgPrefix').value,
+            humanTakeoverMinutes: Number(document.getElementById('cfgTakeover').value),
+            allowedNumbers,
+            geminiApiKey: document.getElementById('cfgApiKey').value
+          },
+          shipParticulars: {
+            deadweightTon: Number(document.getElementById('spDwt').value),
+            bunkerAndConstantTon: Number(document.getElementById('spBunker').value),
+            defaultRateTonPerHour: Number(document.getElementById('spRate').value),
+            summerDraft: Number(document.getElementById('spDraft').value),
+            grainCapacityM3: Number(document.getElementById('spGrain').value),
+            baleCapacityM3: Number(document.getElementById('spBale').value),
+            derrickBoom: document.getElementById('spDerrick').value
+          },
+          templates: {
+            headerLaporan: document.getElementById('tplHeader').value,
+            isiLaporan: document.getElementById('tplIsi').value,
+            footerLaporan: document.getElementById('tplFooter').value,
+            inputBerhasil: document.getElementById('tplInputOk').value,
+            systemPromptAI: document.getElementById('tplPromptAI').value
+          }
+        })
+      });
+      alert('Pengaturan berhasil disimpan.');
+      loadData();
+    }
+
+    if (adminPass) loadData();
+  </script>
+</body>
+</html>
