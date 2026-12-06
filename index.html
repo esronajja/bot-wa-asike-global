@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot WA &amp; Operasional Muatan - MV. ASIKE GLOBAL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-12">
+
+  <!-- Modal Login -->
+  <div id="loginBox" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50 p-4">
+    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-sm space-y-3">
+      <div>
+        <h2 class="text-lg font-bold text-sky-400">Sistem Operasional &amp; Bot WA</h2>
+        <p class="text-xs text-slate-400 mt-0.5">MV. ASIKE GLOBAL - Akses GitHub Pages</p>
+      </div>
+      <input id="passInput" type="password" placeholder="Password Admin (default: kapal123)"
+        onkeydown="if(event.key==='Enter') login()"
+        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm" />
+      <p id="loginError" class="hidden text-xs text-rose-400"></p>
+      <button onclick="login()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-semibold py-2.5 rounded-xl text-sm">
+        Masuk Sistem
+      </button>
+    </div>
+  </div>
+
+  <!-- Aplikasi Utama -->
+  <div id="app" class="hidden max-w-3xl mx-auto p-4 space-y-4">
+    <header class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 id="headerShipName" class="text-base font-bold text-white">MV. ASIKE GLOBAL</h1>
+        <p id="realtimeClock" class="text-[11px] text-slate-400 mt-0.5">-</p>
+        <div class="flex flex-wrap items-center gap-2 mt-1.5">
+          <span id="waBadge" class="inline-block text-[11px] px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-medium">
+            GITHUB PAGES (LOKAL)
+          </span>
+          <button onclick="logout()" class="text-[11px] text-slate-400 hover:text-rose-400 underline">Keluar</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="flex items-center gap-1.5 bg-slate-800 px-3 py-2 rounded-xl border border-slate-700 text-xs cursor-pointer">
+          <input id="botActiveToggle" type="checkbox" onchange="saveAllSettings(true)" class="accent-sky-500 w-4 h-4" />
+          <span>Bot Aktif</span>
+        </label>
+        <button onclick="loadData()" class="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-xl text-xs border border-slate-700">
+          Muat Ulang
+        </button>
+      </div>
+    </header>
+
+    <!-- Panel Pairing WA -->
+    <section id="pairSection" class="bg-sky-950/35 border border-sky-700/60 p-4 rounded-2xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-bold text-sky-300">Tautan Nomor WhatsApp</h3>
+        <span id="bridgeModeNote" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+          Mode GitHub Statis (Simulasi / Lokal)
+        </span>
+      </div>
+      <p class="text-xs text-slate-300">
+        Masukkan nomor WA (contoh: <code class="text-amber-300">6281234567890</code>). Jika Bridge Server aktif, kode diambil dari server WA; jika di GitHub statis tanpa bridge, kode simulasi dibuat otomatis.
+      </p>
+      <div class="flex gap-2">
+        <input id="pairPhone" type="tel" placeholder="6281234567890" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="requestPairing()" class="bg-sky-600 hover:bg-sky-500 px-4 py-2 rounded-xl text-xs font-semibold">
+          Minta Kode
+        </button>
+      </div>
+      <div id="pairCodeDisplay" class="hidden bg-slate-900 border border-sky-500 p-3 rounded-xl text-center">
+        <p class="text-[11px] text-slate-400">Kode Tautan 8 Digit:</p>
+        <p id="pairCodeText" class="text-2xl font-mono font-bold tracking-widest text-sky-400 mt-1"></p>
+      </div>
+    </section>
+
+    <!-- Ringkasan Statistik -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Muat (Masuk) Hari Ini</p>
+        <p id="statMuat" class="text-lg font-bold text-emerald-400 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Bongkar (Keluar) Hari Ini</p>
+        <p id="statBongkar" class="text-lg font-bold text-rose-400 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Balance Hari Ini</p>
+        <p id="statBalance" class="text-lg font-bold text-sky-400 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Total di Kapal</p>
+        <p id="statTotalKapal" class="text-lg font-bold text-amber-300 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Sisa Kapasitas (DWCC)</p>
+        <p id="statSisa" class="text-lg font-bold text-teal-300 mt-0.5">0 Ton</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl">
+        <p class="text-[11px] text-slate-400">Kecepatan Rata-Rata</p>
+        <p id="statRate" class="text-lg font-bold text-indigo-300 mt-0.5">0 Ton/jam</p>
+      </div>
+    </section>
+
+    <!-- ETC & Status SOF -->
+    <section class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-800 pb-2">
+        <span class="text-xs font-semibold text-sky-400">Perkiraan Selesai Muat / Bongkar (ETC)</span>
+        <span id="statEtc" class="text-xs font-bold text-white">-</span>
+      </div>
+      <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-1 text-center">
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Buka Palka</p>
+          <p id="sofBuka" class="text-sm font-bold text-white">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Tutup Palka</p>
+          <p id="sofTutup" class="text-sm font-bold text-white">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Main Derek</p>
+          <p id="sofDerek" class="text-sm font-bold text-white">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Tutup Hujan</p>
+          <p id="sofHujan" class="text-sm font-bold text-amber-300">0x</p>
+        </div>
+        <div class="bg-slate-800/70 p-2 rounded-xl">
+          <p class="text-[10px] text-slate-400">Istirahat</p>
+          <p id="sofIstirahat" class="text-sm font-bold text-slate-200">0x</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigasi Tab -->
+    <div class="grid grid-cols-6 gap-1 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+      <button onclick="switchTab('tabBotWa', this)" class="tab-btn bg-sky-600 text-white py-2 rounded-xl text-[11px] font-semibold">Bot WA</button>
+      <button onclick="switchTab('tabMuatan', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Muatan</button>
+      <button onclick="switchTab('tabSof', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Palka/Derek</button>
+      <button onclick="switchTab('tabShip', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Kapal</button>
+      <button onclick="switchTab('tabJawaban', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Template</button>
+      <button onclick="switchTab('tabPribadi', this)" class="tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-semibold">Atur</button>
+    </div>
+
+    <!-- Tab Bot WA -->
+    <div id="tabBotWa" class="tab-content space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-sky-400">Konsol Perintah &amp; Balasan Bot WA</h3>
+          <span class="text-[10px] text-slate-400">Contoh: <code class="text-amber-300">.muat 500 | Jetty 1</code> atau <code class="text-amber-300">.laporan</code></span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="fillQuickCmd('.laporan')" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg">.laporan</button>
+          <button onclick="fillQuickCmd('.muat 250 | Palka 1')" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg">.muat 250 | Palka 1</button>
+          <button onclick="fillQuickCmd('.bongkar 150 | Palka 2')" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg">.bongkar 150 | Palka 2</button>
+          <button onclick="fillQuickCmd('.buka palka | Palka 1 & 2')" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg">.buka palka</button>
+          <button onclick="fillQuickCmd('.hujan | Palka 1 & 2 | Hujan deras')" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg">.hujan</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="waCmdInput" type="text" placeholder="Ketik perintah WA (misal: .laporan atau .muat 300 | Dermaga A)"
+            onkeydown="if(event.key==='Enter') runWaCommand()"
+            class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <button onclick="runWaCommand()" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-xl text-xs font-semibold">
+            Proses
+          </button>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-[11px] text-slate-400">Hasil Balasan Bot (Siap Kirim / Unduh)</label>
+            <div class="flex items-center gap-3">
+              <button onclick="downloadReportTxt()" class="text-[11px] text-emerald-400 hover:text-emerald-300 underline">Unduh TXT</button>
+              <button onclick="copyBotOutput()" class="text-[11px] text-sky-400 hover:text-sky-300 underline">Salin Teks</button>
+            </div>
+          </div>
+          <pre id="waBotOutput" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 whitespace-pre-wrap font-mono min-h-[120px]">Klik "Proses" atau pilih perintah cepat di atas untuk menghasilkan laporan/balasan bot.</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Muatan -->
+    <div id="tabMuatan" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <h3 class="text-sm font-semibold text-sky-400">Input Muat / Bongkar (Satuan Ton)</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Jenis Kegiatan</label>
+            <select id="inTipe" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1">
+              <option value="MUAT">MUAT (Barang Masuk)</option>
+              <option value="BONGKAR">BONGKAR (Barang Keluar)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Jumlah (Ton)</label>
+            <input id="inJumlah" type="number" step="0.01" placeholder="500" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Tempat (Pelabuhan / Jetty / Palka)</label>
+          <input id="inTempat" type="text" placeholder="Jetty 1 - Palka 2" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Tanggal</label>
+            <input id="inTanggal" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Waktu (WIB)</label>
+            <input id="inWaktu" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <input id="inCatatan" type="text" placeholder="Catatan tambahan (opsional)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="addCargo()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-sm font-semibold">
+          Simpan Catatan Muatan
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-white">Riwayat Muat &amp; Bongkar</h3>
+          <button onclick="exportCargoCSV()" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-2.5 py-1 rounded-lg">
+            Ekspor CSV Muatan
+          </button>
+        </div>
+        <div id="cargoList" class="divide-y divide-slate-800"></div>
+      </div>
+    </div>
+
+    <!-- Tab Palka/Derek -->
+    <div id="tabSof" class="tab-content hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <h3 class="text-sm font-semibold text-sky-400">Catat Operasional Palka, Derek &amp; Hambatan</h3>
+        <div>
+          <label class="text-[11px] text-slate-400">Status Operasional</label>
+          <select id="opsJenis" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1">
+            <option value="BUKA_PALKA">Buka Palka</option>
+            <option value="TUTUP_PALKA">Tutup Palka</option>
+            <option value="MAIN_DEREK">Main Derek</option>
+            <option value="ISTIRAHAT">Istirahat Kerja</option>
+            <option value="TUTUP_HUJAN">Tutup Palka Karena Hujan</option>
+            <option value="SELESAI_MUAT">Selesai Muat</option>
+            <option value="SELESAI_BONGKAR">Selesai Bongkar</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Tempat (Palka / Derek / Dermaga)</label>
+          <input id="opsTempat" type="text" placeholder="Palka 1 &amp; 2 - Jetty 1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Tanggal</label>
+            <input id="opsTanggal" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Waktu (WIB)</label>
+            <input id="opsWaktu" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <input id="opsKet" type="text" placeholder="Keterangan tambahan (misal: Hujan deras / Shift 1)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="addOps()" class="w-full bg-sky-600 hover:bg-sky-500 py-2.5 rounded-xl text-sm font-semibold">
+          Simpan Log Operasional
+        </button>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-white">Riwayat Log Palka, Derek, Hujan &amp; Istirahat</h3>
+          <button onclick="exportOpsCSV()" class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1 rounded-lg">
+            Ekspor CSV SOF
+          </button>
+        </div>
+        <div id="opsList" class="divide-y divide-slate-800"></div>
+      </div>
+    </div>
+
+    <!-- Tab Data Kapal -->
+    <div id="tabShip" class="tab-content hidden bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+      <h3 class="text-sm font-bold text-sky-400">Spesifikasi Teknis Kapal (MV. ASIKE GLOBAL)</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] text-slate-400">Summer DWT (Ton)</label>
+          <input id="spDwt" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-amber-300 font-semibold">Bunker + FW + Constant (Ton)</label>
+          <input id="spBunker" type="number" step="0.01" class="w-full bg-slate-800 border border-amber-600/60 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Target Rate Standar (Ton/Jam)</label>
+          <input id="spRate" type="number" step="1" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Summer Draft (m)</label>
+          <input id="spDraft" type="number" step="0.001" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Grain Capacity (m3)</label>
+          <input id="spGrain" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Bale Capacity (m3)</label>
+          <input id="spBale" type="number" step="0.01" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400">Derrick Boom SWL</label>
+        <input id="spDerrick" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs mt-1" />
+      </div>
+      <button onclick="saveAllSettings()" class="w-full bg-sky-600 hover:bg-sky-500 py-2.5 rounded-xl text-sm font-semibold">
+        Simpan Data Teknis Kapal
+      </button>
+    </div>
+
+    <!-- Tab Template Jawaban -->
+    <div id="tabJawaban" class="tab-content hidden bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+      <p class="text-[11px] text-slate-400">Variabel otomatis: <code class="text-amber-300">{kapal} {hari_tanggal_tahun} {jam_sekarang} {muat_hari_ini} {bongkar_hari_ini} {balance_hari_ini} {total_di_kapal} {sisa_kapasitas} {rate_per_jam} {perkiraan_selesai} {jml_buka_palka} {jml_tutup_palka} {jml_main_derek} {jml_tutup_hujan} {jml_istirahat} {last_kegiatan} {last_tempat} {last_hari_tanggal} {last_waktu}</code></p>
+
+      <div>
+        <label class="text-xs text-slate-300">Header Laporan</label>
+        <textarea id="tplHeader" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Isi Utama Laporan</label>
+        <textarea id="tplIsi" rows="8" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Footer Laporan</label>
+        <textarea id="tplFooter" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Balasan Konfirmasi Input WA</label>
+        <textarea id="tplInputOk" rows="4" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+      </div>
+      <div>
+        <label class="text-xs text-slate-300">Aturan Gaya Bahasa &amp; Peran Perwira Jaga</label>
+        <textarea id="tplPromptAI" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1"></textarea>
+      </div>
+
+      <button onclick="saveAllSettings()" class="w-full bg-sky-600 hover:bg-sky-500 py-2.5 rounded-xl text-sm font-semibold">
+        Simpan Semua Format Jawaban
+      </button>
+    </div>
+
+    <!-- Tab Pengaturan & Ekspor/Impor Backup -->
+    <div id="tabPribadi" class="tab-content hidden space-y-4">
+      <!-- Bagian Ekspor & Impor Data -->
+      <div class="bg-slate-900 border border-sky-800/60 p-4 rounded-2xl space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-sky-400">Ekspor &amp; Impor Cadangan Data (Backup)</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            Unduh seluruh database muatan, log SOF, spesifikasi kapal, dan template ke file JSON, atau pulihkan kembali dari file cadangan.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button onclick="exportFullJSON()" class="bg-emerald-600 hover:bg-emerald-500 py-2 px-3 rounded-xl text-xs font-semibold">
+            Ekspor JSON
+          </button>
+          <button onclick="triggerImportJSON()" class="bg-sky-600 hover:bg-sky-500 py-2 px-3 rounded-xl text-xs font-semibold">
+            Impor JSON
+          </button>
+          <button onclick="exportCargoCSV()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 px-3 rounded-xl text-xs font-semibold text-emerald-300">
+            CSV Muatan
+          </button>
+          <button onclick="exportOpsCSV()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2 px-3 rounded-xl text-xs font-semibold text-sky-300">
+            CSV SOF
+          </button>
+        </div>
+        <input id="importJsonFile" type="file" accept=".json,application/json" onchange="handleImportJSON(event)" class="hidden" />
+      </div>
+
+      <!-- Pengaturan Sistem -->
+      <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl space-y-3">
+        <div>
+          <label class="text-[11px] text-amber-300 font-semibold">URL Bridge Server / Tunnel (Opsional untuk Koneksi WA Langsung)</label>
+          <input id="cfgBridgeUrl" type="url" placeholder="Kosongkan untuk Mode GitHub Lokal, atau isi https://..." class="w-full bg-slate-800 border border-amber-600/50 rounded-xl px-3 py-2 text-xs mt-1 font-mono" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Password Admin Baru (Kosongkan jika tetap)</label>
+          <input id="cfgNewPass" type="password" placeholder="Default: kapal123" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Nama Kapal</label>
+          <input id="cfgShipName" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Mode Pengaman Chat Pribadi (Semua Grup Diblokir Total)</label>
+          <select id="cfgPrivateMode" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1">
+            <option value="prefix">Mode Prefix (Balas hanya jika pesan diawali tanda titik/prefix)</option>
+            <option value="whitelist">Whitelist Kontak + Self-Chat (Hanya nomor terdaftar)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400">Prefix Awalan</label>
+            <input id="cfgPrefix" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400">Jeda Otomatis Manual (Menit)</label>
+            <input id="cfgTakeover" type="number" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Daftar Nomor Whitelist (Pisahkan koma)</label>
+          <textarea id="cfgAllowedNumbers" rows="2" placeholder="6281234567890, 6285298765432" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs mt-1 font-mono"></textarea>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">API Key Pemrosesan Kalkulasi Otomatis</label>
+          <input id="cfgApiKey" type="password" placeholder="AIzaSy..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm mt-1 font-mono" />
+        </div>
+        <div class="flex gap-2">
+          <button onclick="saveAllSettings()" class="flex-1 bg-sky-600 hover:bg-sky-500 py-2.5 rounded-xl text-sm font-semibold">
+            Simpan Pengaturan
+          </button>
+          <button onclick="resetLocalData()" class="bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-200 px-3 py-2.5 rounded-xl text-xs font-semibold">
+            Reset Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mv_asike_global_wa_hub_v1';
+    const AUTH_KEY = 'mv_asike_global_auth_v1';
+
+    const OPS_LABELS = {
+      BUKA_PALKA: 'Buka Palka',
+      TUTUP_PALKA: 'Tutup Palka',
+      MAIN_DEREK: 'Main Derek',
+      ISTIRAHAT: 'Istirahat Kerja',
+      TUTUP_HUJAN: 'Tutup Palka Karena Hujan',
+      SELESAI_MUAT: 'Selesai Muat',
+      SELESAI_BONGKAR: 'Selesai Bongkar'
+    };
+
+    function getDefaultState() {
+      return {
+        adminPassword: 'kapal123',
+        bridgeUrl: '',
+        waStatus: 'GITHUB_STATIC',
+        settings: {
+          botActive: true,
+          shipName: 'MV. ASIKE GLOBAL',
+          unit: 'Ton',
+          privateChatMode: 'prefix',
+          prefix: '.',
+          humanTakeoverMinutes: 30,
+          allowedNumbers: [],
+          geminiApiKey: ''
+        },
+        shipParticulars: {
+          deadweightTon: 6174.23,
+          bunkerAndConstantTon: 250,
+          defaultRateTonPerHour: 125,
+          summerDraft: 6.654,
+          grainCapacityM3: 10022.88,
+          baleCapacityM3: 9124.52,
+          derrickBoom: 'No.1: 25 Ton | No.2: 30 Ton | No.3: 30 Ton | No.4: 25 Ton'
+        },
+        templates: {
+          headerLaporan: '*LAPORAN OPERASIONAL MUATAN - {kapal}*\nWaktu: {hari_tanggal_tahun} | {jam_sekarang}',
+          isiLaporan: '- Muat Hari Ini: {muat_hari_ini} Ton\n- Bongkar Hari Ini: {bongkar_hari_ini} Ton\n- Balance Hari Ini: {balance_hari_ini} Ton\n- Total di Kapal: {total_di_kapal} Ton\n- Sisa Kapasitas (DWCC): {sisa_kapasitas} Ton\n- Rate: {rate_per_jam} Ton/jam\n- ETC: {perkiraan_selesai}\n- Buka/Tutup Palka: {jml_buka_palka}x / {jml_tutup_palka}x | Derek: {jml_main_derek}x\n- Hujan: {jml_tutup_hujan}x | Istirahat: {jml_istirahat}x',
+          footerLaporan: 'Aktivitas Terakhir: {last_kegiatan} ({last_tempat} - {last_waktu})',
+          inputBerhasil: '*CATATAN TERSIMPAN*\nKegiatan: {kegiatan}\nLokasi: {tempat}\nWaktu: {hari_tanggal_tahun} | {waktu}\nBalance Hari Ini: {balance_hari_ini} Ton\nETC: {perkiraan_selesai}',
+          systemPromptAI: 'Perwira Jaga Operasional MV. ASIKE GLOBAL - formal, ringkas, satuan Ton.'
+        },
+        cargoLogs: [],
+        opsLogs: []
+      };
+    }
+
+    function readLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultState();
+          writeLocal(def);
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          shipParticulars: { ...def.shipParticulars, ...(parsed.shipParticulars || {}) },
+          templates: { ...def.templates, ...(parsed.templates || {}) },
+          cargoLogs: Array.isArray(parsed.cargoLogs) ? parsed.cargoLogs : [],
+          opsLogs: Array.isArray(parsed.opsLogs) ? parsed.opsLogs : []
+        };
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function writeLocal(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getBridgeBase() {
+      const st = readLocal();
+      const custom = (st.bridgeUrl || '').trim().replace(/\/+$/, '');
+      if (custom) return custom;
+      if (location.protocol !== 'file:' && !location.hostname.endsWith('github.io') && location.hostname !== '') {
+        return '';
+      }
+      return null;
+    }
+
+    async function apiFetch(endpoint, options = {}) {
+      const base = getBridgeBase();
+      if (base === null) {
+        return { offline: true };
+      }
+      const pass = sessionStorage.getItem(AUTH_KEY) || '';
+      const headers = {
+        ...(options.headers || {}),
+        'x-admin-pass': pass
+      };
+      if (options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      try {
+        const res = await fetch(`${base}${endpoint}`, { ...options, headers });
+        return { offline: false, res };
+      } catch {
+        return { offline: true };
+      }
+    }
+
+    function getNowWIB() {
+      const now = new Date();
+      const wib = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+      const yyyy = wib.getFullYear();
+      const mm = String(wib.getMonth() + 1).padStart(2, '0');
+      const dd = String(wib.getDate()).padStart(2, '0');
+      const hh = String(wib.getHours()).padStart(2, '0');
+      const min = String(wib.getMinutes()).padStart(2, '0');
+      const ss = String(wib.getSeconds()).padStart(2, '0');
+
+      const hariTanggalTahun = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      }).format(now);
+
+      return {
+        tanggalISO: `${yyyy}-${mm}-${dd}`,
+        waktu: `${hh}:${min}:${ss} WIB`,
+        hariTanggalTahun,
+        timestamp: now.getTime()
+      };
+    }
+
+    function formatTanggalIndo(isoStr) {
+      if (!isoStr) return '-';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }).format(d);
+    }
+
+    function computeLocalSummary(state) {
+      const nowWIB = getNowWIB();
+      const today = nowWIB.tanggalISO;
+
+      let muatHariIni = 0;
+      let bongkarHariIni = 0;
+      let totalMuat = 0;
+      let totalBongkar = 0;
+
+      for (const item of state.cargoLogs) {
+        const amt = Number(item.jumlah) || 0;
+        if (item.tipe === 'MUAT') {
+          totalMuat += amt;
+          if ((item.tanggalISO || item.tanggal) === today) muatHariIni += amt;
+        } else if (item.tipe === 'BONGKAR') {
+          totalBongkar += amt;
+          if ((item.tanggalISO || item.tanggal) === today) bongkarHariIni += amt;
+        }
+      }
+
+      const totalDiKapal = Number(Math.max(0, totalMuat - totalBongkar).toFixed(2));
+      const balanceHariIni = Number((muatHariIni - bongkarHariIni).toFixed(2));
+
+      const dwt = Number(state.shipParticulars.deadweightTon) || 0;
+      const bunker = Number(state.shipParticulars.bunkerAndConstantTon) || 0;
+      const dwcc = Math.max(0, dwt - bunker);
+      const sisaKapasitas = Number(Math.max(0, dwcc - totalDiKapal).toFixed(2));
+      const ratePerJam = Number(state.shipParticulars.defaultRateTonPerHour) || 0;
+
+      let perkiraanSelesai = 'Menunggu data / rate';
+      if (ratePerJam > 0 && sisaKapasitas > 0) {
+        const jamSisa = sisaKapasitas / ratePerJam;
+        const etaDate = new Date(nowWIB.timestamp + jamSisa * 3600 * 1000);
+        perkiraanSelesai = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(etaDate) + ` WIB (~${jamSisa.toFixed(1)} jam)`;
+      } else if (ratePerJam > 0 && sisaKapasitas === 0) {
+        perkiraanSelesai = 'Kapasitas Penuh / Selesai';
+      }
+
+      const opsToday = state.opsLogs.filter(o => o.tanggalISO === today);
+      const countOps = (jenis) => opsToday.filter(o => o.jenis === jenis).length;
+
+      const lastCargo = state.cargoLogs[0] || null;
+      const lastOps = state.opsLogs[0] || null;
+      let lastActivity = null;
+      if (lastCargo && lastOps) {
+        lastActivity = (lastCargo.timestamp || 0) >= (lastOps.timestamp || 0)
+          ? { kegiatan: `${lastCargo.tipe} ${Number(lastCargo.jumlah).toLocaleString('id-ID')} Ton`, tempat: lastCargo.tempat, hariTanggal: lastCargo.hariTanggal || lastCargo.tanggalISO, waktu: lastCargo.waktu }
+          : { kegiatan: lastOps.label, tempat: lastOps.tempat, hariTanggal: lastOps.hariTanggal || lastOps.tanggalISO, waktu: lastOps.waktu };
+      } else if (lastCargo) {
+        lastActivity = { kegiatan: `${lastCargo.tipe} ${Number(lastCargo.jumlah).toLocaleString('id-ID')} Ton`, tempat: lastCargo.tempat, hariTanggal: lastCargo.hariTanggal || lastCargo.tanggalISO, waktu: lastCargo.waktu };
+      } else if (lastOps) {
+        lastActivity = { kegiatan: lastOps.label, tempat: lastOps.tempat, hariTanggal: lastOps.hariTanggal || lastOps.tanggalISO, waktu: lastOps.waktu };
+      }
+
+      return {
+        nowWIB,
+        muatHariIni,
+        bongkarHariIni,
+        balanceHariIni,
+        totalDiKapal,
+        sisaKapasitas,
+        ratePerJam,
+        perkiraanSelesai,
+        jmlBukaPalka: countOps('BUKA_PALKA'),
+        jmlTutupPalka: countOps('TUTUP_PALKA'),
+        jmlMainDerek: countOps('MAIN_DEREK'),
+        jmlTutupHujan: countOps('TUTUP_HUJAN'),
+        jmlIstirahat: countOps('ISTIRAHAT'),
+        lastActivity
+      };
+    }
+
+    function formatReportFromState(state) {
+      const s = computeLocalSummary(state);
+      const tpl = state.templates;
+      const applyVars = (txt) => String(txt || '')
+        .replace(/{kapal}/g, state.settings.shipName)
+        .replace(/{hari_tanggal_tahun}/g, s.nowWIB.hariTanggalTahun)
+        .replace(/{jam_sekarang}/g, s.nowWIB.waktu)
+        .replace(/{muat_hari_ini}/g, s.muatHariIni.toLocaleString('id-ID'))
+        .replace(/{bongkar_hari_ini}/g, s.bongkarHariIni.toLocaleString('id-ID'))
+        .replace(/{balance_hari_ini}/g, s.balanceHariIni.toLocaleString('id-ID'))
+        .replace(/{total_di_kapal}/g, s.totalDiKapal.toLocaleString('id-ID'))
+        .replace(/{sisa_kapasitas}/g, s.sisaKapasitas.toLocaleString('id-ID'))
+        .replace(/{rate_per_jam}/g, s.ratePerJam.toLocaleString('id-ID'))
+        .replace(/{perkiraan_selesai}/g, s.perkiraanSelesai)
+        .replace(/{jml_buka_palka}/g, String(s.jmlBukaPalka))
+        .replace(/{jml_tutup_palka}/g, String(s.jmlTutupPalka))
+        .replace(/{jml_main_derek}/g, String(s.jmlMainDerek))
+        .replace(/{jml_tutup_hujan}/g, String(s.jmlTutupHujan))
+        .replace(/{jml_istirahat}/g, String(s.jmlIstirahat))
+        .replace(/{last_kegiatan}/g, s.lastActivity ? s.lastActivity.kegiatan : '-')
+        .replace(/{last_tempat}/g, s.lastActivity ? s.lastActivity.tempat : '-')
+        .replace(/{last_hari_tanggal}/g, s.lastActivity ? s.lastActivity.hariTanggal : '-')
+        .replace(/{last_waktu}/g, s.lastActivity ? s.lastActivity.waktu : '-');
+
+      return `${applyVars(tpl.headerLaporan)}\n${applyVars(tpl.isiLaporan)}\n${applyVars(tpl.footerLaporan)}`.trim();
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById('loginError');
+      el.innerText = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function login() {
+      const candidate = document.getElementById('passInput').value;
+      if (!candidate) return showLoginError('Masukkan password admin.');
+
+      const apiCheck = await apiFetch('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({ password: candidate })
+      });
+
+      if (!apiCheck.offline) {
+        if (!apiCheck.res.ok) return showLoginError('Password admin salah.');
+        sessionStorage.setItem(AUTH_KEY, candidate);
+        document.getElementById('loginError').classList.add('hidden');
+        loadData();
+        return;
+      }
+
+      const localState = readLocal();
+      if (candidate === (localState.adminPassword || 'kapal123')) {
+        sessionStorage.setItem(AUTH_KEY, candidate);
+        document.getElementById('loginError').classList.add('hidden');
+        loadData();
+      } else {
+        showLoginError('Password salah (default mode GitHub: kapal123).');
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('passInput').value = '';
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('text-slate-300');
+      });
+      btnEl.classList.add('bg-sky-600', 'text-white');
+      btnEl.classList.remove('text-slate-300');
+    }
+
+    function fillQuickCmd(cmd) {
+      document.getElementById('waCmdInput').value = cmd;
+      runWaCommand();
+    }
+
+    async function runWaCommand() {
+      const raw = document.getElementById('waCmdInput').value.trim();
+      if (!raw) return;
+
+      const state = readLocal();
+      if (!state.settings.botActive) {
+        document.getElementById('waBotOutput').innerText = 'Bot sedang nonaktif. Aktifkan "Bot Aktif" di header.';
+        return;
+      }
+
+      const pfx = state.settings.prefix || '.';
+      let cmd = raw.startsWith(pfx) ? raw.slice(pfx.length).trim() : raw;
+      const nowWIB = getNowWIB();
+
+      const cargoMatch = cmd.match(/^(?:input\s+)?(muat|bongkar)\s+([0-9.,]+)(?:\s*\|\s*(.+))?$/i);
+      if (cargoMatch) {
+        const tipe = cargoMatch[1].toUpperCase();
+        const jumlah = parseFloat(cargoMatch[2].replace(',', '.'));
+        const tempat = (cargoMatch[3] || 'Dermaga Utama').trim();
+        if (!isNaN(jumlah) && jumlah > 0) {
+          state.cargoLogs.unshift({
+            id: Date.now(),
+            tipe,
+            jumlah,
+            tempat,
+            tanggalISO: nowWIB.tanggalISO,
+            hariTanggal: nowWIB.hariTanggalTahun,
+            waktu: nowWIB.waktu,
+            timestamp: nowWIB.timestamp,
+            catatan: 'Input Konsol Bot WA'
+          });
+          writeLocal(state);
+          const s = computeLocalSummary(state);
+          const out = state.templates.inputBerhasil
+            .replace(/{kegiatan}/g, `${tipe} ${jumlah.toLocaleString('id-ID')} Ton`)
+            .replace(/{tempat}/g, tempat)
+            .replace(/{hari_tanggal_tahun}/g, nowWIB.hariTanggalTahun)
+            .replace(/{waktu}/g, nowWIB.waktu)
+            .replace(/{balance_hari_ini}/g, s.balanceHariIni.toLocaleString('id-ID'))
+            .replace(/{perkiraan_selesai}/g, s.perkiraanSelesai);
+          document.getElementById('waBotOutput').innerText = out;
+          renderView(state, s, 'GITHUB_STATIC');
+          return;
+        }
+      }
+
+      const sofRules = [
+        { regex: /^buka\s*palka(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'BUKA_PALKA', label: 'Buka Palka' },
+        { regex: /^tutup\s*palka(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'TUTUP_PALKA', label: 'Tutup Palka' },
+        { regex: /^main\s*derek(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'MAIN_DEREK', label: 'Main Derek' },
+        { regex: /^istirahat(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'ISTIRAHAT', label: 'Istirahat Kerja' },
+        { regex: /^(?:tutup\s*)?hujan(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'TUTUP_HUJAN', label: 'Tutup Palka Karena Hujan' },
+        { regex: /^selesai\s*muat(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'SELESAI_MUAT', label: 'Selesai Muat' },
+        { regex: /^selesai\s*bongkar(?:\s*\|\s*([^|]+))?(?:\s*\|\s*(.+))?$/i, jenis: 'SELESAI_BONGKAR', label: 'Selesai Bongkar' }
+      ];
+
+      for (const r of sofRules) {
+        const m = cmd.match(r.regex);
+        if (m) {
+          const tempat = (m[1] || 'Palka 1 & 2').trim();
+          const keterangan = (m[2] || '').trim();
+          state.opsLogs.unshift({
+            id: Date.now(),
+            jenis: r.jenis,
+            label: r.label,
+            tempat,
+            tanggalISO: nowWIB.tanggalISO,
+            hariTanggal: nowWIB.hariTanggalTahun,
+            waktu: nowWIB.waktu,
+            timestamp: nowWIB.timestamp,
+            keterangan
+          });
+          writeLocal(state);
+          const s = computeLocalSummary(state);
+          const out = state.templates.inputBerhasil
+            .replace(/{kegiatan}/g, r.label)
+            .replace(/{tempat}/g, tempat)
+            .replace(/{hari_tanggal_tahun}/g, nowWIB.hariTanggalTahun)
+            .replace(/{waktu}/g, nowWIB.waktu)
+            .replace(/{balance_hari_ini}/g, s.balanceHariIni.toLocaleString('id-ID'))
+            .replace(/{perkiraan_selesai}/g, s.perkiraanSelesai);
+          document.getElementById('waBotOutput').innerText = out;
+          renderView(state, s, 'GITHUB_STATIC');
+          return;
+        }
+      }
+
+      document.getElementById('waBotOutput').innerText = formatReportFromState(state);
+    }
+
+    function copyBotOutput() {
+      const txt = document.getElementById('waBotOutput').innerText;
+      navigator.clipboard?.writeText(txt).then(() => alert('Balasan bot disalin ke clipboard.'));
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadReportTxt() {
+      const state = readLocal();
+      const txt = document.getElementById('waBotOutput').innerText.trim() || formatReportFromState(state);
+      const nowWIB = getNowWIB();
+      triggerDownload(`Laporan-Operasional-${nowWIB.tanggalISO}.txt`, txt, 'text/plain;charset=utf-8');
+    }
+
+    function exportFullJSON() {
+      const state = readLocal();
+      const nowWIB = getNowWIB();
+      const payload = JSON.stringify(state, null, 2);
+      triggerDownload(`Backup-MV-ASIKE-GLOBAL-${nowWIB.tanggalISO}.json`, payload, 'application/json;charset=utf-8');
+    }
+
+    function triggerImportJSON() {
+      document.getElementById('importJsonFile').click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || typeof imported !== 'object') throw new Error('Format file tidak valid');
+          const def = getDefaultState();
+          const merged = {
+            ...def,
+            ...imported,
+            settings: { ...def.settings, ...(imported.settings || {}) },
+            shipParticulars: { ...def.shipParticulars, ...(imported.shipParticulars || {}) },
+            templates: { ...def.templates, ...(imported.templates || {}) },
+            cargoLogs: Array.isArray(imported.cargoLogs) ? imported.cargoLogs : [],
+            opsLogs: Array.isArray(imported.opsLogs) ? imported.opsLogs : []
+          };
+          writeLocal(merged);
+          await apiFetch('/api/settings', {
+            method: 'POST',
+            body: JSON.stringify({
+              settings: merged.settings,
+              shipParticulars: merged.shipParticulars,
+              templates: merged.templates
+            })
+          });
+          alert('Cadangan data JSON berhasil diimpor.');
+          loadData();
+        } catch (err) {
+          alert('Gagal mengimpor file JSON: ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function csvEscape(val) {
+      const str = String(val ?? '');
+      if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    function exportCargoCSV() {
+      const state = readLocal();
+      const nowWIB = getNowWIB();
+      const headers = ['ID', 'Tipe', 'Jumlah_Ton', 'Tempat', 'Tanggal_ISO', 'Hari_Tanggal', 'Waktu_WIB', 'Catatan'];
+      const rows = state.cargoLogs.map(l => [
+        l.id,
+        l.tipe,
+        l.jumlah,
+        l.tempat,
+        l.tanggalISO || l.tanggal || '',
+        l.hariTanggal || '',
+        l.waktu || '',
+        l.catatan || ''
+      ].map(csvEscape).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      triggerDownload(`Log-Muatan-ASIKE-GLOBAL-${nowWIB.tanggalISO}.csv`, csv, 'text/csv;charset=utf-8');
+    }
+
+    function exportOpsCSV() {
+      const state = readLocal();
+      const nowWIB = getNowWIB();
+      const headers = ['ID', 'Jenis', 'Kegiatan', 'Tempat', 'Tanggal_ISO', 'Hari_Tanggal', 'Waktu_WIB', 'Keterangan'];
+      const rows = state.opsLogs.map(o => [
+        o.id,
+        o.jenis,
+        o.label,
+        o.tempat,
+        o.tanggalISO || '',
+        o.hariTanggal || '',
+        o.waktu || '',
+        o.keterangan || ''
+      ].map(csvEscape).join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      triggerDownload(`Log-SOF-ASIKE-GLOBAL-${nowWIB.tanggalISO}.csv`, csv, 'text/csv;charset=utf-8');
+    }
+
+    async function requestPairing() {
+      const phone = document.getElementById('pairPhone').value.trim();
+      if (!phone) return alert('Masukkan nomor WA terlebih dahulu.');
+
+      const apiCheck = await apiFetch('/api/pair', {
+        method: 'POST',
+        body: JSON.stringify({ phone })
+      });
+
+      if (!apiCheck.offline) {
+        const data = await apiCheck.res.json();
+        if (data.code) {
+          document.getElementById('pairCodeDisplay').classList.remove('hidden');
+          document.getElementById('pairCodeText').innerText = data.code;
+        } else {
+          alert(data.error || 'Gagal meminta kode');
+        }
+        return;
+      }
+
+      const code = String(Math.floor(10000000 + Math.random() * 90000000));
+      document.getElementById('pairCodeDisplay').classList.remove('hidden');
+      document.getElementById('pairCodeText').innerText = `${code.slice(0, 4)}-${code.slice(4)}`;
+    }
+
+    function renderView(state, summary, modeStatus) {
+      const { settings, shipParticulars, templates, cargoLogs, opsLogs } = state;
+
+      document.getElementById('headerShipName').innerText = settings.shipName;
+      document.getElementById('realtimeClock').innerText = `${summary.nowWIB.hariTanggalTahun} | ${summary.nowWIB.waktu}`;
+
+      const badge = document.getElementById('waBadge');
+      const bridgeNote = document.getElementById('bridgeModeNote');
+      if (modeStatus === 'CONNECTED') {
+        badge.innerText = 'STATUS: TERHUBUNG (BRIDGE WA AKTIF)';
+        badge.className = 'inline-block text-[11px] px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium';
+        bridgeNote.innerText = 'Terhubung ke Bridge Server';
+      } else {
+        badge.innerText = 'GITHUB PAGES (PENYIMPANAN LOKAL)';
+        badge.className = 'inline-block text-[11px] px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-medium';
+        bridgeNote.innerText = 'Mode GitHub Statis (Simulasi / Lokal)';
+      }
+
+      document.getElementById('botActiveToggle').checked = Boolean(settings.botActive);
+      document.getElementById('statMuat').innerText = `${summary.muatHariIni.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statBongkar').innerText = `${summary.bongkarHariIni.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statBalance').innerText = `${summary.balanceHariIni.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statTotalKapal').innerText = `${summary.totalDiKapal.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statSisa').innerText = `${summary.sisaKapasitas.toLocaleString('id-ID')} Ton`;
+      document.getElementById('statRate').innerText = `${summary.ratePerJam.toLocaleString('id-ID')} Ton/jam`;
+      document.getElementById('statEtc').innerText = summary.perkiraanSelesai;
+
+      document.getElementById('sofBuka').innerText = `${summary.jmlBukaPalka}x`;
+      document.getElementById('sofTutup').innerText = `${summary.jmlTutupPalka}x`;
+      document.getElementById('sofDerek').innerText = `${summary.jmlMainDerek}x`;
+      document.getElementById('sofHujan').innerText = `${summary.jmlTutupHujan}x`;
+      document.getElementById('sofIstirahat').innerText = `${summary.jmlIstirahat}x`;
+
+      if (!document.getElementById('inTanggal').value) document.getElementById('inTanggal').value = summary.nowWIB.tanggalISO;
+      if (!document.getElementById('inWaktu').value) document.getElementById('inWaktu').value = summary.nowWIB.waktu;
+      if (!document.getElementById('opsTanggal').value) document.getElementById('opsTanggal').value = summary.nowWIB.tanggalISO;
+      if (!document.getElementById('opsWaktu').value) document.getElementById('opsWaktu').value = summary.nowWIB.waktu;
+
+      document.getElementById('spDwt').value = shipParticulars.deadweightTon;
+      document.getElementById('spBunker').value = shipParticulars.bunkerAndConstantTon;
+      document.getElementById('spRate').value = shipParticulars.defaultRateTonPerHour;
+      document.getElementById('spDraft').value = shipParticulars.summerDraft;
+      document.getElementById('spGrain').value = shipParticulars.grainCapacityM3;
+      document.getElementById('spBale').value = shipParticulars.baleCapacityM3;
+      document.getElementById('spDerrick').value = shipParticulars.derrickBoom;
+
+      document.getElementById('tplHeader').value = templates.headerLaporan;
+      document.getElementById('tplIsi').value = templates.isiLaporan;
+      document.getElementById('tplFooter').value = templates.footerLaporan;
+      document.getElementById('tplInputOk').value = templates.inputBerhasil;
+      document.getElementById('tplPromptAI').value = templates.systemPromptAI;
+
+      document.getElementById('cfgBridgeUrl').value = state.bridgeUrl || '';
+      document.getElementById('cfgShipName').value = settings.shipName;
+      document.getElementById('cfgPrivateMode').value = settings.privateChatMode;
+      document.getElementById('cfgPrefix').value = settings.prefix;
+      document.getElementById('cfgTakeover').value = settings.humanTakeoverMinutes;
+      document.getElementById('cfgAllowedNumbers').value = (settings.allowedNumbers || []).join(', ');
+      document.getElementById('cfgApiKey').value = settings.geminiApiKey;
+
+      document.getElementById('cargoList').innerHTML = cargoLogs.length
+        ? cargoLogs.map(l => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.tipe === 'MUAT' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${l.tipe}</span>
+                <span class="text-sm font-bold">${Number(l.jumlah).toLocaleString('id-ID')} Ton</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">Lokasi: ${l.tempat}</p>
+              <p class="text-[11px] text-slate-500">${l.hariTanggal || l.tanggalISO} | ${l.waktu} ${l.catatan ? '- ' + l.catatan : ''}</p>
+            </div>
+            <button onclick="deleteCargo(${l.id})" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1">Hapus</button>
+          </div>
+        `).join('')
+        : '<p class="py-4 text-xs text-slate-500 text-center">Belum ada catatan muat/bongkar.</p>';
+
+      document.getElementById('opsList').innerHTML = opsLogs.length
+        ? opsLogs.map(o => `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-sky-300">${o.label}</p>
+              <p class="text-xs text-slate-300">Lokasi: ${o.tempat}</p>
+              <p class="text-[11px] text-slate-500">${o.hariTanggal || o.tanggalISO} | ${o.waktu} ${o.keterangan ? '- ' + o.keterangan : ''}</p>
+            </div>
+            <button onclick="deleteOps(${o.id})" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1">Hapus</button>
+          </div>
+        `).join('')
+        : '<p class="py-4 text-xs text-slate-500 text-center">Belum ada log operasional palka/derek.</p>';
+    }
+
+    async function loadData() {
+      const pass = sessionStorage.getItem(AUTH_KEY);
+      const localState = readLocal();
+      if (!pass) {
+        document.getElementById('loginBox').classList.remove('hidden');
+        document.getElementById('app').classList.add('hidden');
+        return;
+      }
+
+      const apiCheck = await apiFetch('/api/data');
+      if (!apiCheck.offline) {
+        if (!apiCheck.res.ok) {
+          logout();
+          return;
+        }
+        const remote = await apiCheck.res.json();
+        const merged = {
+          ...localState,
+          waStatus: remote.waStatus,
+          settings: remote.settings,
+          shipParticulars: remote.shipParticulars,
+          templates: remote.templates,
+          cargoLogs: remote.cargoLogs || [],
+          opsLogs: remote.opsLogs || []
+        };
+        writeLocal(merged);
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        renderView(merged, remote.summary, remote.waStatus);
+        return;
+      }
+
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      renderView(localState, computeLocalSummary(localState), 'GITHUB_STATIC');
+    }
+
+    async function addCargo() {
+      const tipe = document.getElementById('inTipe').value;
+      const jumlah = Number(document.getElementById('inJumlah').value);
+      const tempat = document.getElementById('inTempat').value.trim();
+      const tanggalISO = document.getElementById('inTanggal').value;
+      const waktu = document.getElementById('inWaktu').value.trim() || getNowWIB().waktu;
+      const catatan = document.getElementById('inCatatan').value.trim();
+
+      if (!jumlah || jumlah <= 0 || !tempat) return alert('Isi jumlah Ton dan lokasi terlebih dahulu.');
+
+      const payload = { tipe, jumlah, tempat, tanggalISO, waktu, catatan };
+      const apiCheck = await apiFetch('/api/cargo', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      if (apiCheck.offline) {
+        const state = readLocal();
+        state.cargoLogs.unshift({
+          id: Date.now(),
+          ...payload,
+          hariTanggal: formatTanggalIndo(tanggalISO),
+          timestamp: getNowWIB().timestamp
+        });
+        writeLocal(state);
+      }
+
+      document.getElementById('inJumlah').value = '';
+      document.getElementById('inCatatan').value = '';
+      loadData();
+    }
+
+    async function deleteCargo(id) {
+      if (!confirm('Hapus catatan muatan ini?')) return;
+      const apiCheck = await apiFetch(`/api/cargo/${id}`, { method: 'DELETE' });
+      if (apiCheck.offline) {
+        const state = readLocal();
+        state.cargoLogs = state.cargoLogs.filter(item => item.id !== id);
+        writeLocal(state);
+      }
+      loadData();
+    }
+
+    async function addOps() {
+      const jenis = document.getElementById('opsJenis').value;
+      const tempat = document.getElementById('opsTempat').value.trim();
+      const tanggalISO = document.getElementById('opsTanggal').value;
+      const waktu = document.getElementById('opsWaktu').value.trim() || getNowWIB().waktu;
+      const keterangan = document.getElementById('opsKet').value.trim();
+
+      if (!tempat) return alert('Isi lokasi palka/derek terlebih dahulu.');
+
+      const payload = { jenis, tempat, tanggalISO, waktu, keterangan };
+      const apiCheck = await apiFetch('/api/ops', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      if (apiCheck.offline) {
+        const state = readLocal();
+        state.opsLogs.unshift({
+          id: Date.now(),
+          ...payload,
+          label: OPS_LABELS[jenis] || jenis,
+          hariTanggal: formatTanggalIndo(tanggalISO),
+          timestamp: getNowWIB().timestamp
+        });
+        writeLocal(state);
+      }
+
+      document.getElementById('opsKet').value = '';
+      loadData();
+    }
+
+    async function deleteOps(id) {
+      if (!confirm('Hapus log operasional ini?')) return;
+      const apiCheck = await apiFetch(`/api/ops/${id}`, { method: 'DELETE' });
+      if (apiCheck.offline) {
+        const state = readLocal();
+        state.opsLogs = state.opsLogs.filter(item => item.id !== id);
+        writeLocal(state);
+      }
+      loadData();
+    }
+
+    async function saveAllSettings(silent = false) {
+      const state = readLocal();
+      const allowedNumbers = document.getElementById('cfgAllowedNumbers').value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const newPass = document.getElementById('cfgNewPass').value.trim();
+      if (newPass) {
+        state.adminPassword = newPass;
+        sessionStorage.setItem(AUTH_KEY, newPass);
+        document.getElementById('cfgNewPass').value = '';
+      }
+
+      state.bridgeUrl = document.getElementById('cfgBridgeUrl').value.trim();
+      state.settings = {
+        botActive: document.getElementById('botActiveToggle').checked,
+        shipName: document.getElementById('cfgShipName').value.trim() || 'MV. ASIKE GLOBAL',
+        unit: 'Ton',
+        privateChatMode: document.getElementById('cfgPrivateMode').value,
+        prefix: document.getElementById('cfgPrefix').value || '.',
+        humanTakeoverMinutes: Number(document.getElementById('cfgTakeover').value) || 30,
+        allowedNumbers,
+        geminiApiKey: document.getElementById('cfgApiKey').value.trim()
+      };
+
+      state.shipParticulars = {
+        deadweightTon: Number(document.getElementById('spDwt').value) || 0,
+        bunkerAndConstantTon: Number(document.getElementById('spBunker').value) || 0,
+        defaultRateTonPerHour: Number(document.getElementById('spRate').value) || 0,
+        summerDraft: Number(document.getElementById('spDraft').value) || 0,
+        grainCapacityM3: Number(document.getElementById('spGrain').value) || 0,
+        baleCapacityM3: Number(document.getElementById('spBale').value) || 0,
+        derrickBoom: document.getElementById('spDerrick').value
+      };
+
+      state.templates = {
+        headerLaporan: document.getElementById('tplHeader').value,
+        isiLaporan: document.getElementById('tplIsi').value,
+        footerLaporan: document.getElementById('tplFooter').value,
+        inputBerhasil: document.getElementById('tplInputOk').value,
+        systemPromptAI: document.getElementById('tplPromptAI').value
+      };
+
+      writeLocal(state);
+
+      await apiFetch('/api/settings', {
+        method: 'POST',
+        body: JSON.stringify({
+          settings: state.settings,
+          shipParticulars: state.shipParticulars,
+          templates: state.templates
+        })
+      });
+
+      if (!silent) alert('Pengaturan berhasil disimpan.');
+      loadData();
+    }
+
+    function resetLocalData() {
+      if (!confirm('Hapus semua data lokal di browser ini dan kembalikan ke pengaturan awal?')) return;
+      const def = getDefaultState();
+      writeLocal(def);
+      loadData();
+    }
+
+    setInterval(() => {
+      if (!document.getElementById('app').classList.contains('hidden')) {
+        const nowWIB = getNowWIB();
+        const shipName = document.getElementById('cfgShipName').value || 'MV. ASIKE GLOBAL';
+        document.getElementById('headerShipName').innerText = shipName;
+        document.getElementById('realtimeClock').innerText = `${nowWIB.hariTanggalTahun} | ${nowWIB.waktu}`;
+      }
+    }, 1000);
+
+    if (sessionStorage.getItem(AUTH_KEY)) {
+      loadData();
+    }
+  </script>
+</body>
+</html>
